@@ -20,6 +20,6 @@ Regenerate:
 
     python docs/render_diagrams.py                 # docs/img/*.png from the Mermaid sources
     python gen_diagram.py                          # CLASS_DIAGRAM.md from the code
-    python -m pdoc --docformat google -o docs/api main telemetry nvgpu workloads analysis agent sandbox_run remote remote_agent profiler control mcp_server
+    python -m pdoc --docformat google -o docs/api main telemetry nvgpu workloads analysis agent sandbox_run profiler control mcp_server
     python tests/unit/run.py --coverage            # unit tests + coverage
     python tests/acceptance/run_acceptance.py      # acceptance run + screenshots

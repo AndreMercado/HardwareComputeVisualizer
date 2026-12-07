@@ -75,6 +75,11 @@ Result: the yellow ▶ (run in a terminal + profile + boxes), the eye menu (choo
 
 Result: running the full test suite before answering "is it done" showed one failing group; the cause was a regression in `e3b432f` (YOUR CODE started with `sh -c` on Windows when no folder was given), fixed in `348ec68` with a regression test. The "terminal process" message was the demo program's `ModuleNotFoundError: numpy` under a VS Code interpreter without numpy (not an app bug). The remote-machine feature (UC-2, built in session 5) was removed on request: `remote.py` and `remote_agent.py` deleted, the app and the SRS (v1.1) narrowed to the PC the app runs on. Then, each on its own branch merged into `main`: unit tests for the Model and Controller classes (`tests/unit/`, 146 cases, coverage report), statecharts and the architecture / algorithms document with UML diagrams (`docs/`), the acceptance test run with screenshots (`tests/acceptance/`, `docs/ACCEPTANCE_TESTS.md`), and the presentation.
 
+### Session 12 - packaging the submission (2026-12-06, typos fixed in the quotes)
+1. (pasted the final presentation assignment and its deliverables list) / "what do I need to get ready to turn it in, set it up so I can turn it in, get rid of everything not used"
+
+Result: on branch `final-submission`, merged into `main`: committed the last deck changes (generated class diagram slide), removed the unused `SRS_HardwareComputeVisualizer.html` (the SRS is the `.md` and the PDF), regenerated the API docs with pdoc from the current code, re-ran the 146 unit tests (all pass), redrew the git network graph and rebuilt the deck, then built the submission zip with `docs/make_submission.py`.
+
 ## Development process and the context given to the agent
 
 The app was built with Claude Code, one goal per session. The steps each session followed:

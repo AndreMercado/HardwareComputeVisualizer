@@ -619,7 +619,7 @@ async function main() {
   const net = path.join(__dirname, "git_network.png");
   if (fs.existsSync(net)) await picture(s, net, M, 1.3, W - 2 * M, 5.2, "Git network graph");
   caption(s, "Drawn from the repository history (docs/presentation/git_graph.py). Same graph: github.com/AndreMercado/HardwareComputeVisualizer → Insights → Network", M, 6.6, W - 2 * M);
-  s.addNotes("Feature branches unit-tests, design-docs, acceptance-tests, remove-remote, acceptance-docs and presentation, each merged into main with a merge commit.");
+  s.addNotes("Feature branches unit-tests, design-docs, acceptance-tests, remove-remote, acceptance-docs, presentation, context-folder and final-submission, each merged into main with a merge commit.");
 
   // ================================================================ 20 conclusion
   s = content("Conclusion");
