@@ -12,7 +12,7 @@ const fa = require("react-icons/fa");
 const ROOT = path.resolve(__dirname, "..", "..");
 const IMG = path.join(ROOT, "docs", "img");
 const AT = path.join(ROOT, "docs", "acceptance", "img");
-const OUT = path.join(__dirname, "HCV_Final_Presentation.pptx");
+const OUT = process.env.DECK_OUT || path.join(__dirname, "HCV_Final_Presentation.pptx");  // DECK_OUT: build a preview copy elsewhere
 const APPLY_THEME = process.env.APPLY_THEME;  // the pptx skill's scripts/apply_theme.js
 const results = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "work", "acceptance", "results.json"), "utf8"));
 const atResult = (id) => results.find((r) => r.at === id);
@@ -69,8 +69,9 @@ async function main() {
   pres.defineSlideMaster({
     title: "HCV Section", background: { color: C.text1 },
     objects: [
+      { rect: { x: M, y: 2.6, w: 1.2, h: 0.08, fill: { color: C.accent1 }, line: { color: C.accent1 } } },
       { placeholder: { options: { name: "title", type: "title", x: M, y: 2.9, w: W - 2 * M, h: 1.0, fontSize: 40, bold: true,
-        color: C.background1, margin: 0 }, text: "" } },
+        align: "left", color: C.background1, margin: 0 }, text: "" } },
       { placeholder: { options: { name: "body", type: "body", x: M, y: 3.95, w: W - 2 * M, h: 0.8, fontSize: 18,
         color: C.background2, margin: 0 }, text: "" } },
       ...footer,
@@ -90,8 +91,10 @@ async function main() {
   // ---------------------------------------------------------------- helpers
   const PANEL = { color: C.text2 };
   function card(slide, x, y, w, h, line, name) {
+    // No rectRadius: pptxgenjs writes it as guide "adj", but snip2DiagRect only has adj1/adj2,
+    // and PowerPoint refuses the file (or "repairs" it by emptying the slide).
     slide.addShape(pres.shapes.SNIP_2_DIAG_RECTANGLE, { x, y, w, h, fill: PANEL, line: { color: line, width: 1.25 },
-      rectRadius: 0.12, objectName: name });
+      objectName: name });
   }
   function text(slide, t, o) {
     slide.addText(t, { isTextBox: true, margin: 0, fontSize: 14, color: C.background1, valign: "top", ...o });
@@ -206,6 +209,42 @@ async function main() {
     { x: 9.85, y: 5.85, w: 2.9, h: 1.0, fontSize: 11, color: C.background2, italic: true });
   s.addNotes("Model never imports the UI, so each Model class is unit tested on its own. App mixes View and Controller (Tkinter style) - the honest weak spot; next refactor: move the controller methods into a TestSession class. TelemetrySource lets a replay reuse all the drawing code.");
 
+  // ================================================================ 5b full class diagram, generated
+  s = content("Design");
+  s.addText("The full class diagram is generated from the code", { placeholder: "title" });
+  const full = path.join(IMG, "class_diagram_full.png");
+  const fm = await sharp(full).metadata();
+  const strip = await picture(s, full, M, 1.3, 1.2, 5.2, "Whole generated class diagram", "left");
+  caption(s, "all of it", M, strip.y + strip.h + 0.08, 1.2);
+  const cropH = Math.round(fm.width * 0.72);
+  const zoom = await sharp(full).extract({ left: 0, top: 0, width: fm.width, height: cropH }).resize(1800).png().toBuffer();
+  const zw = 5.75, zh = zw * cropH / fm.width;
+  s.addImage({ data: "image/png;base64," + zoom.toString("base64"), x: M + 1.45, y: 1.3, w: zw, h: zh,
+    altText: "Zoom on the top of the generated class diagram", objectName: "class diagram zoom" });
+  caption(s, "Zoom on the top: modules with their functions, classes, and import arrows", M + 1.45, 1.3 + zh + 0.08, zw);
+  const cx = M + 1.45 + zw + 0.35, cw = W - M - cx;
+  [["10", "modules"], ["18", "classes"], ["18", "arrows"]].forEach(([n, l], i) => {
+    const x = cx + i * (cw / 3);
+    text(s, n, { x, y: 1.3, w: cw / 3, h: 0.6, fontSize: 36, bold: true, color: C.accent1, fontFace: THEME.headFontFace });
+    text(s, l, { x, y: 1.92, w: cw / 3, h: 0.3, fontSize: 13, color: C.background2 });
+  });
+  text(s, [
+    { text: "gen_diagram.py reads every .py file with Python's ast: nothing is imported or run", options: { bullet: true, breakLine: true } },
+    { text: "It writes CLASS_DIAGRAM.md as a Mermaid classDiagram, rendered to PNG", options: { bullet: true, breakLine: true } },
+    { text: "A Claude Code hook reruns it after every Edit or Write, so it follows the code", options: { bullet: true, breakLine: true } },
+    { text: "gen_diagram.py --check exits 1 if the diagram is stale", options: { bullet: true } },
+  ], { x: cx, y: 2.45, w: cw, h: 2.35, fontSize: 14, color: C.background2, paraSpaceAfter: 6 });
+  card(s, cx, 4.95, cw, 1.6, C.accent1, "hook code card");
+  text(s, [
+    { text: "// .claude/settings.json", options: { color: C.background2, breakLine: true } },
+    { text: "\"PostToolUse\": [{", options: { breakLine: true } },
+    { text: "  \"matcher\": \"Edit|Write\",", options: { breakLine: true } },
+    { text: "  \"hooks\": [{ \"type\": \"command\",", options: { breakLine: true } },
+    { text: "    \"command\": \"python gen_diagram.py\" }]", options: { breakLine: true } },
+    { text: "}]" },
+  ], { x: cx + 0.2, y: 5.07, w: cw - 0.3, h: 1.4, fontSize: 11.5, fontFace: "Consolas" });
+  s.addNotes("The design view on the previous slide is drawn by hand for readability. This one is the complete diagram, generated from the source: gen_diagram.py parses every .py file with the ast module and writes a Mermaid class diagram, every module with its functions and every class with its attributes and methods. The Claude Code hook runs it after every file edit, so the diagram can't drift from the code. The --check flag makes it testable.");
+
   // ================================================================ 6 principles
   s = content("Design");
   s.addText("Design principles applied", { placeholder: "title" });
@@ -315,6 +354,57 @@ async function main() {
   ], { x: 7.7, y: 2.45, w: 4.8, h: 4.0, fontSize: 14, color: C.background2, paraSpaceAfter: 8 });
   s.addNotes("The prompts are in PROMPTS.md. Context: the SRS, ProjectInfo, the auto-generated class diagram, screenshots, and test output. The agent verifies its own work by running the app and the test suites before anything is committed.");
 
+  // ================================================================ 10b build prompts
+  s = content("Process and verification");
+  s.addText("Build prompts: one goal per Claude Code session", { placeholder: "title" });
+  const ph = (t) => ({ text: t, options: { bold: true, color: C.accent1 } });
+  const q = (t) => ({ text: t, options: { italic: true } });
+  const dim = (t) => ({ text: t, options: { color: C.background2 } });
+  s.addTable([
+    [ph("Session"), ph("What we asked"), ph("What got built")],
+    ["1 · Oct 28", q("\"Add the main parts of this project ... let's just make it work, the basic stuff\""), dim("the app: parts diagram, live sensors, 2D and 3D tests, AI Benchmark Mode")],
+    ["2 · Oct 29", q("\"You need to have code that creates a class diagram that updates as you make new stuff\""), dim("gen_diagram.py + the Claude Code hook")],
+    ["4 · Nov 11", q("\"Keep working on the project in there\""), dim("disk part, ML test, every run recorded, compared, replayed")],
+    ["6 · Nov 18", q("\"Just finish all the features\""), dim("YOUR CODE, the bottleneck finder, the COMPARE window")],
+    ["7 · Nov 18", q("\"Set it up where an AI can control this and I can see it being controlled\""), dim("AI CONTROL: token-protected API + MCP server")],
+    ["8 · Nov 18", q("\"When it runs the code I know the parts that are taking up the running time ... make it a VS Code extension\""), dim("profiler.py + the Hot Spots extension")],
+    ["10 · Nov 21", q("\"Add a special run button ... make it yellow ... and add all the coloring in the VS Code file\""), dim("yellow ▶, eye menu, one-click .vsix, 20 test projects")],
+    ["11 · Nov 22", q("(pasted the final-project deliverables list) \"yes do all of it\""), dim("146 unit tests, UML + statecharts, acceptance tests, this deck")],
+  ], { x: M, y: 1.3, w: W - 2 * M, colW: [1.35, 6.2, 4.58], fontSize: 12.5, color: C.background1, fill: PANEL,
+    border: { type: "solid", pt: 0.5, color: "2A2A2A" }, rowH: 0.56, margin: [0.04, 0.1, 0.04, 0.1], valign: "middle" });
+  caption(s, "All 11 sessions with every prompt and its result: PROMPTS.md (quotes shortened and typos fixed here)", M, 6.6, W - 2 * M);
+  s.addNotes("These are the real prompts, in order. Each session had one goal, usually pointing at the SRS. Session 2 is where the class diagram hook came from. Session 11: the assignment's deliverables list was pasted in, and the unit tests, diagrams, acceptance tests and this deck were built on separate branches.");
+
+  // ================================================================ 10c AI agent prompts
+  s = content("Process and verification");
+  s.addText("AI Benchmark Mode: the app's own agent prompts", { placeholder: "title" });
+  const msgs = [["1  System", "rules + 5 tools: run_python, write_file, read_file, list_files, finish", C.accent6],
+    ["2  User", "\"Task: <one of the 3 goals>\"", C.accent2],
+    ["3  Assistant", "the local Ollama model answers with a tool call, usually run_python(code)", C.accent3],
+    ["4  Tool", "exit code / stdout / stderr, cut to 2,500 characters", C.accent1]];
+  msgs.forEach(([h, d, col], i) => {
+    const y = 1.35 + i * 1.12;
+    card(s, M, y, 5.3, 0.88, col, `message ${h}`);
+    text(s, h, { x: M + 0.2, y: y + 0.1, w: 4.9, h: 0.32, fontSize: 15, bold: true, color: col });
+    text(s, d, { x: M + 0.2, y: y + 0.44, w: 4.9, h: 0.4, fontSize: 12, color: C.background2 });
+    if (i < 3) s.addShape(pres.shapes.LINE, { x: M + 2.65, y: y + 0.88, w: 0, h: 0.24, line: { color: C.background2, width: 1.25, endArrowType: "triangle" } });
+  });
+  text(s, "Steps 3-4 repeat. The run ends on finish(summary), 5 replies in a row without a tool, 30 steps or 10 minutes.",
+    { x: M, y: 5.95, w: 5.3, h: 0.6, fontSize: 12.5, color: C.background2, italic: true });
+  const rx = M + 5.7, rw = W - M - rx;
+  card(s, rx, 1.35, rw, 2.65, C.accent6, "system prompt card");
+  text(s, "System prompt (agent.py SYSTEM, shortened)", { x: rx + 0.25, y: 1.48, w: rw - 0.5, h: 0.32, fontSize: 14, bold: true, color: C.accent6 });
+  text(s, "\"You are an autonomous agent working on a task on this Windows PC. You act only through the tools provided. ... There is no internet, no shell and no access outside the working folder; if something is refused, adapt. Work in small steps, run code, read the output, fix errors. ... When the task is done, call finish with a 2-3 sentence summary of what you did and the numbers you measured.\"",
+    { x: rx + 0.25, y: 1.88, w: rw - 0.5, h: 2.05, fontSize: 14.5, italic: true, color: C.background1 });
+  s.addTable([
+    [ph("Goal"), ph("Task given to the model")],
+    ["Train a tiny image classifier", dim("make a synthetic dataset, train a small CNN on the GPU, report test accuracy and time")],
+    ["Render a scene", dim("ray-trace shaded spheres and a floor at 640×480 with numpy only, report the render time")],
+    ["Crunch big matrices", dim("time 4096×4096 matrix multiplies on the CPU (numpy) and GPU (PyTorch), report the speedup")],
+  ], { x: rx, y: 4.3, w: rw, colW: [2.1, rw - 2.1], fontSize: 12, color: C.background1, fill: PANEL,
+    border: { type: "solid", pt: 0.5, color: "2A2A2A" }, rowH: 0.5, margin: [0.04, 0.1, 0.04, 0.1], valign: "middle" });
+  s.addNotes("The second set of prompts is the app's own: AI Benchmark Mode gives a local model a system prompt and one of three goals, then runs the tool loop. If the model answers without a tool call it gets a nudge: 'You replied without calling a tool. Call run_python with the next code to run, or call finish if the task is done.' Blocked actions come back as BLOCKED: reason, slow runs as TIMEOUT. Full text: PROMPTS.md section 2.");
+
   // ================================================================ 11 V&V
   s = content("Process and verification");
   s.addText("Verification and validation at four levels", { placeholder: "title" });
@@ -340,6 +430,48 @@ async function main() {
   });
   caption(s, "main.py is mostly drawing code; its controller methods are covered. python tests/unit/run.py --coverage", 7.5, 6.15, 5.3);
   s.addNotes("Unit tests cover thresholds, the agent loop with a scripted model, the sandbox, the control API and the App controller logic on a stand-in object. The integration and system tests run real programs. Acceptance tests run each use case on the real app.");
+
+  // ================================================================ 11b unit test cases
+  s = content("Process and verification");
+  s.addText("146 unit test cases on the Model and Controller classes", { placeholder: "title" });
+  const uh = (t) => ({ text: t, options: { bold: true, color: C.accent1 } });
+  const mono = (t) => ({ text: t, options: { fontFace: "Consolas", fontSize: 11.5 } });
+  const ut = [
+    ["test_controller.py", "main.App (Controller)", "47", "START refusals (UC-13), thermal abort (UC-14), telemetry lost (UC-12), STOP (UC-8)"],
+    ["test_agent.py", "agent, sandbox_run", "30", "agent loop with a scripted model; sandbox blocks network and outside paths"],
+    ["test_analysis.py", "analysis", "24", "every bottleneck threshold, the 1 s window, problems listed first"],
+    ["test_telemetry.py", "telemetry.Poller", "14", "sensor parsing, never guessing a sensor, ≥ 15 samples/s"],
+    ["test_workloads.py", "workloads", "13", "JSON output contract, time limit kills child processes, Windows launch bug"],
+    ["test_control.py", "control.ControlServer", "10", "token required, localhost only, unknown actions refused"],
+    ["test_profiler.py", "profiler", "8", "project folder found, GPU readings dropped when unused"],
+  ];
+  s.addTable([[uh("File"), uh("Class under test"), uh("Cases"), uh("What it checks")],
+    ...ut.map(([f, c, n, w]) => [mono(f), c, { text: n, options: { bold: true, align: "center" } }, { text: w, options: { color: C.background2 } }])],
+  { x: M, y: 1.3, w: 7.55, colW: [1.85, 1.65, 0.65, 3.4], fontSize: 11.5, color: C.background1, fill: PANEL,
+    border: { type: "solid", pt: 0.5, color: "2A2A2A" }, rowH: 0.6, margin: [0.04, 0.08, 0.04, 0.08], valign: "middle" });
+  const kx = M + 7.85, kw = W - M - kx;
+  text(s, "A real test case (test_controller.py, shortened)", { x: kx, y: 1.3, w: kw, h: 0.35, fontSize: 14, bold: true });
+  card(s, kx, 1.72, kw, 2.55, C.accent2, "test code card");
+  const cm = (t) => ({ text: t, options: { color: C.background2, breakLine: true } });
+  const ln = (t) => ({ text: t, options: { breakLine: true } });
+  text(s, [
+    ln("class SafetyTest(TestCase):"),
+    ln("  def test_cpu_over_the_limit_aborts(self):"),
+    cm("    # UC-14: CPU at 96 °C must stop the test"),
+    ln("    app = fake_app(involved=(\"cpu\", \"ram\"))"),
+    ln("    with patch.object(main, \"messagebox\"):"),
+    ln("      App._check_thermal(app,"),
+    ln("                         {\"cpu_temp\": 96.0})"),
+    ln("    app.stop_test.assert_called_once_with("),
+    { text: "      \"aborted — thermal limit (CPU 96 °C)\")" },
+  ], { x: kx + 0.18, y: 1.88, w: kw - 0.26, h: 2.35, fontSize: 11, fontFace: "Consolas", color: C.background1 });
+  [["146", "cases", C.accent1], ["0", "failures", C.accent2], ["17 s", "whole suite", C.accent3]].forEach(([n, l, col], i) => {
+    const x = kx + i * (kw / 3);
+    text(s, n, { x, y: 4.6, w: kw / 3, h: 0.6, fontSize: 34, bold: true, color: col, fontFace: THEME.headFontFace });
+    text(s, l, { x, y: 5.2, w: kw / 3, h: 0.3, fontSize: 13, color: C.background2 });
+  });
+  caption(s, "python tests/unit/run.py  →  Ran 146 tests, OK. Fakes stand in for the hardware and Ollama, so the tests run on any PC.", M, 6.6, W - 2 * M);
+  s.addNotes("Each test checks one class or function. The controller tests call App's methods on a fake app object, so START, STOP, the thermal abort and the telemetry-lost rule are tested without opening the window or heating the CPU. The example: a CPU reading of 96 °C must stop the test with the thermal-limit result and show a warning. Thermal abort and telemetry loss can't be safely triggered on real hardware, so these unit tests are how UC-12 and UC-14 are verified.");
 
   // ================================================================ 12 defects found
   s = content("Process and verification");
@@ -421,6 +553,44 @@ async function main() {
     caption(s, "AT-9  VS Code: the slowest lines boxed and ranked, with the hardware while each ran", 5.45, 6.5, 7.28);
   }
   s.addNotes("The same demo project: in the desktop app YOUR CODE gives the hardware view and bottlenecks; the extension's profiler puts ranked boxes on the slow lines.");
+
+  // ================================================================ 16b AT-9 VS Code highlights
+  s = content("Acceptance tests");
+  s.addText("AT-9: Hot Spots colors the slow code right in VS Code", { placeholder: "title" });
+  const vs = [["AT-9a_vscode_compute.png", "compute.py: #2 (orange) is a serial loop, the CPU waiting; #4 (green) a one-time import"],
+    ["AT-9b_vscode_loader.png", "loader.py: #1 (red) parse_row runs on 1 of 20 cores - single-threaded"]];
+  for (let i = 0; i < 2; i++) {
+    const x = M + i * 6.18, f = path.join(AT, vs[i][0]);
+    if (!fs.existsSync(f)) continue;
+    await picture(s, f, x, 1.3, 5.95, 3.75, vs[i][1], "left");
+    caption(s, vs[i][1], x, 5.1, 5.95);
+  }
+  // Key: the extension's own decoration colors (vscode-extension/extension.js RANK_COLORS, MEMORY_COLOR, faint, crash).
+  const RANK = ["FF4D4D", "FF9F1A", "FFD60A", "3DDC97", "4DD2FF", "C77DFF"];
+  const fire = await icon(fa.FaFire, "FF9F1A");
+  const key = [
+    ["ranks", "#1 to #6: the slowest blocks, solid boxes"],
+    [{ color: "8A8F98", dash: "dash" }, "Dashed grey: every other line that took time"],
+    [{ color: "FF9F1A", dash: "dash" }, "Dashed orange ⚠: a bottleneck held there"],
+    [{ color: "4DA6FF", dash: "dash", fill: "4DA6FF" }, "Dashed blue: where the memory is held"],
+    ["fire", "Flame above a def: that function's total time"],
+    [{ color: "FF4D4D", dash: "sysDot", fill: "FF4D4D" }, "Dotted red: the line where the program crashed"],
+  ];
+  key.forEach(([sw, label], i) => {
+    const x = M + (i % 3) * 4.1, y = 5.55 + Math.floor(i / 3) * 0.6;
+    if (sw === "ranks") {
+      RANK.forEach((c, j) => s.addShape(pres.shapes.RECTANGLE, { x: x + j * 0.15, y: y + 0.03, w: 0.12, h: 0.24,
+        fill: { color: c }, line: { color: c, width: 1 }, objectName: `rank ${j + 1} swatch` }));
+    } else if (sw === "fire") {
+      s.addImage({ data: fire, x: x + 0.3, y: y + 0.02, w: 0.26, h: 0.26, altText: "flame" });
+    } else {
+      s.addShape(pres.shapes.RECTANGLE, { x, y: y + 0.03, w: 0.87, h: 0.24,
+        fill: sw.fill ? { color: sw.fill, transparency: 85 } : { type: "none" },
+        line: { color: sw.color, width: 1.5, dashType: sw.dash }, objectName: `key ${label.slice(0, 20)}` });
+    }
+    text(s, label, { x: x + 1.05, y, w: 2.9, h: 0.5, fontSize: 12.5, color: C.background2 });
+  });
+  s.addNotes("This is the Hot Spots extension on the demo project. Press the yellow run button: it profiles the file and colors the code. Solid boxes rank the slowest blocks, red is number 1, then orange, yellow, green, blue, purple. The label at the end says the share of the run, the time, and what the hardware was doing, like 1 of 20 cores busy. Dashed grey marks every other line that took time, orange with a warning where a bottleneck held, blue where memory piles up. The flame line above each function is its total.");
 
   // ================================================================ 17 AT-2 / AT-6
   s = content("Acceptance tests");
