@@ -23,6 +23,7 @@ classDiagram
     }
     class analysis["analysis.py"] {
         <<module>>
+        +without_gpu(samples)
         -_avg(vals)
         -_windowed(samples)
         -_states(w, uses_gpu, cores)
@@ -287,6 +288,7 @@ classDiagram
         -_remember_program(command)
         -_recent_menu()
         -_set_summary(text)
+        -_findings()
         -_show_summary(result, duration)
     }
     class CompareWindow {

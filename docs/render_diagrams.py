@@ -2,8 +2,8 @@
 
     python docs/render_diagrams.py
 
-Needs the Mermaid CLI (`mmdc`): on PATH, in the MMDC environment variable, or it falls back to
-`npx -y @mermaid-js/mermaid-cli`. It drives an installed Chrome or Edge (no browser download).
+Needs the Mermaid CLI 11 (`mmdc`): on PATH, in the MMDC environment variable, or it falls back to
+`npx -y @mermaid-js/mermaid-cli@11`. It drives an installed Chrome or Edge (no browser download).
 """
 import json
 import os
@@ -34,7 +34,8 @@ def mmdc():
     exe = os.environ.get("MMDC") or shutil.which("mmdc")
     if exe:
         return [exe]
-    return [shutil.which("npx") or "npx", "-y", "@mermaid-js/mermaid-cli"]
+    # pinned: mermaid-cli 12 removed the -w (width) option used below
+    return [shutil.which("npx") or "npx", "-y", "@mermaid-js/mermaid-cli@11"]
 
 
 def blocks(path):

@@ -25,6 +25,8 @@
             </a>
 
 
+            <input type="search" placeholder="Search..." role="searchbox" aria-label="search"
+                   pattern=".+" required>
 
 
 
@@ -413,7 +415,7 @@ when it starts the app it carries), else this folder (a copy of the repo) when i
                 <section id="DATA_DIR">
                     <div class="attr variable">
             <span class="name">DATA_DIR</span>        =
-<span class="default_value">$HCV_DATA_DIR</span>
+<span class="default_value">&#39;C:\\Users\\andre\\Desktop\\HardwareComputeVisualizer&#39;</span>
 
         
     </div>
@@ -425,8 +427,7 @@ when it starts the app it carries), else this folder (a copy of the repo) when i
                 <section id="TOKEN_FILE">
                     <div class="attr variable">
             <span class="name">TOKEN_FILE</span>        =
-<input id="TOKEN_FILE-view-value" class="view-value-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
-            <label class="view-value-button pdoc-button" for="TOKEN_FILE-view-value"></label><span class="default_value">&#39;C:\\Users\\andre\\AppData\\Local\\Temp\\claude\\968447c125a56d36\\cc60049b-b589-41ef-917d-fc23170e45c8\\scratchpad\\pdocdata\\control_token.txt&#39;</span>
+<span class="default_value">&#39;C:\\Users\\andre\\Desktop\\HardwareComputeVisualizer\\control_token.txt&#39;</span>
 
         
     </div>
@@ -463,7 +464,7 @@ when it starts the app it carries), else this folder (a copy of the repo) when i
                     <div class="attr variable">
             <span class="name">ACTIONS</span>        =
 <input id="ACTIONS-view-value" class="view-value-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
-            <label class="view-value-button pdoc-button" for="ACTIONS-view-value"></label><span class="default_value">{&#39;compare&#39;, &#39;select&#39;, &#39;program&#39;, &#39;state&#39;, &#39;summary&#39;, &#39;wait&#39;, &#39;test&#39;, &#39;stop&#39;, &#39;ai_task&#39;, &#39;start&#39;, &#39;replay&#39;, &#39;runs&#39;}</span>
+            <label class="view-value-button pdoc-button" for="ACTIONS-view-value"></label><span class="default_value">{&#39;program&#39;, &#39;compare&#39;, &#39;stop&#39;, &#39;ai_task&#39;, &#39;state&#39;, &#39;summary&#39;, &#39;test&#39;, &#39;wait&#39;, &#39;start&#39;, &#39;runs&#39;, &#39;select&#39;, &#39;replay&#39;}</span>
 
         
     </div>
@@ -475,7 +476,7 @@ when it starts the app it carries), else this folder (a copy of the repo) when i
                 <section id="EDITOR_ACTIONS">
                     <div class="attr variable">
             <span class="name">EDITOR_ACTIONS</span>        =
-<span class="default_value">{&#39;select&#39;, &#39;hello&#39;, &#39;program&#39;, &#39;state&#39;, &#39;summary&#39;, &#39;wait&#39;, &#39;test&#39;, &#39;stop&#39;, &#39;start&#39;}</span>
+<span class="default_value">{&#39;program&#39;, &#39;stop&#39;, &#39;hello&#39;, &#39;state&#39;, &#39;summary&#39;, &#39;test&#39;, &#39;wait&#39;, &#39;start&#39;, &#39;select&#39;}</span>
 
         
     </div>
@@ -611,7 +612,7 @@ items in <code>self.requests</code>, which the app drains on its UI thread.</p>
                                         <input id="ControlServer.__init__-view-source" class="view-source-toggle-state" type="checkbox" aria-hidden="true" tabindex="-1">
 <div class="attr function">
             
-        <span class="name">ControlServer</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">port</span><span class="o">=</span><span class="mi">8770</span>,</span><span class="param">	<span class="n">token_file</span><span class="o">=</span><span class="s1">&#39;C:</span><span class="se">\\</span><span class="s1">Users</span><span class="se">\\</span><span class="s1">andre</span><span class="se">\\</span><span class="s1">AppData</span><span class="se">\\</span><span class="s1">Local</span><span class="se">\\</span><span class="s1">Temp</span><span class="se">\\</span><span class="s1">claude</span><span class="se">\\</span><span class="s1">968447c125a56d36</span><span class="se">\\</span><span class="s1">cc60049b-b589-41ef-917d-fc23170e45c8</span><span class="se">\\</span><span class="s1">scratchpad</span><span class="se">\\</span><span class="s1">pdocdata</span><span class="se">\\</span><span class="s1">control_token.txt&#39;</span>,</span><span class="param">	<span class="n">actions</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;compare&#39;</span><span class="p">,</span> <span class="s1">&#39;select&#39;</span><span class="p">,</span> <span class="s1">&#39;program&#39;</span><span class="p">,</span> <span class="s1">&#39;state&#39;</span><span class="p">,</span> <span class="s1">&#39;summary&#39;</span><span class="p">,</span> <span class="s1">&#39;wait&#39;</span><span class="p">,</span> <span class="s1">&#39;test&#39;</span><span class="p">,</span> <span class="s1">&#39;stop&#39;</span><span class="p">,</span> <span class="s1">&#39;ai_task&#39;</span><span class="p">,</span> <span class="s1">&#39;start&#39;</span><span class="p">,</span> <span class="s1">&#39;replay&#39;</span><span class="p">,</span> <span class="s1">&#39;runs&#39;</span><span class="p">}</span></span>)</span>
+        <span class="name">ControlServer</span><span class="signature pdoc-code multiline">(<span class="param">	<span class="n">port</span><span class="o">=</span><span class="mi">8770</span>,</span><span class="param">	<span class="n">token_file</span><span class="o">=</span><span class="s1">&#39;C:</span><span class="se">\\</span><span class="s1">Users</span><span class="se">\\</span><span class="s1">andre</span><span class="se">\\</span><span class="s1">Desktop</span><span class="se">\\</span><span class="s1">HardwareComputeVisualizer</span><span class="se">\\</span><span class="s1">control_token.txt&#39;</span>,</span><span class="param">	<span class="n">actions</span><span class="o">=</span><span class="p">{</span><span class="s1">&#39;program&#39;</span><span class="p">,</span> <span class="s1">&#39;compare&#39;</span><span class="p">,</span> <span class="s1">&#39;stop&#39;</span><span class="p">,</span> <span class="s1">&#39;ai_task&#39;</span><span class="p">,</span> <span class="s1">&#39;state&#39;</span><span class="p">,</span> <span class="s1">&#39;summary&#39;</span><span class="p">,</span> <span class="s1">&#39;test&#39;</span><span class="p">,</span> <span class="s1">&#39;wait&#39;</span><span class="p">,</span> <span class="s1">&#39;start&#39;</span><span class="p">,</span> <span class="s1">&#39;runs&#39;</span><span class="p">,</span> <span class="s1">&#39;select&#39;</span><span class="p">,</span> <span class="s1">&#39;replay&#39;</span><span class="p">}</span></span>)</span>
 
                 <label class="view-source-button" for="ControlServer.__init__-view-source"><span>View Source</span></label>
 
@@ -874,5 +875,186 @@ publishes it in app.json instead).</p>
 
                 </section>
     </main>
-</body>
+<script>
+    function escapeHTML(html) {
+        return document.createElement('div').appendChild(document.createTextNode(html)).parentNode.innerHTML;
+    }
+
+    const originalContent = document.querySelector("main.pdoc");
+    let currentContent = originalContent;
+
+    function setContent(innerHTML) {
+        let elem;
+        if (innerHTML) {
+            elem = document.createElement("main");
+            elem.classList.add("pdoc");
+            elem.innerHTML = innerHTML;
+        } else {
+            elem = originalContent;
+        }
+        if (currentContent !== elem) {
+            currentContent.replaceWith(elem);
+            currentContent = elem;
+        }
+    }
+
+    function getSearchTerm() {
+        return (new URL(window.location)).searchParams.get("search");
+    }
+
+    const searchBox = document.querySelector(".pdoc input[type=search]");
+    searchBox.addEventListener("input", function () {
+        let url = new URL(window.location);
+        if (searchBox.value.trim()) {
+            url.hash = "";
+            url.searchParams.set("search", searchBox.value);
+        } else {
+            url.searchParams.delete("search");
+        }
+        history.replaceState("", "", url.toString());
+        onInput();
+    });
+    window.addEventListener("popstate", onInput);
+
+
+    let search, searchErr;
+
+    async function initialize() {
+        try {
+            search = await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.type = "text/javascript";
+                script.async = true;
+                script.onload = () => resolve(window.pdocSearch);
+                script.onerror = (e) => reject(e);
+                script.src = "search.js";
+                document.getElementsByTagName("head")[0].appendChild(script);
+            });
+        } catch (e) {
+            console.error("Cannot fetch pdoc search index");
+            searchErr = "Cannot fetch search index.";
+        }
+        onInput();
+
+        document.querySelector("nav.pdoc").addEventListener("click", e => {
+            if (e.target.hash) {
+                searchBox.value = "";
+                searchBox.dispatchEvent(new Event("input"));
+            }
+        });
+    }
+
+    function onInput() {
+        setContent((() => {
+            const term = getSearchTerm();
+            if (!term) {
+                return null
+            }
+            if (searchErr) {
+                return `<h3>Error: ${searchErr}</h3>`
+            }
+            if (!search) {
+                return "<h3>Searching...</h3>"
+            }
+
+            window.scrollTo({top: 0, left: 0, behavior: 'auto'});
+
+            const results = search(term);
+
+            let html;
+            if (results.length === 0) {
+                html = `No search results for '${escapeHTML(term)}'.`
+            } else {
+                html = `<h4>${results.length} search result${results.length > 1 ? "s" : ""} for '${escapeHTML(term)}'.</h4>`;
+            }
+            for (let result of results.slice(0, 10)) {
+                let doc = result.doc;
+                let url = `${doc.modulename.replaceAll(".", "/")}.html`;
+                if (doc.qualname) {
+                    url += `#${doc.qualname}`;
+                }
+
+                let heading;
+                switch (result.doc.kind) {
+                    case "function":
+                        if (doc.fullname.endsWith(".__init__")) {
+                            heading = `<span class="name">${doc.fullname.replace(/\.__init__$/, "")}</span>${doc.signature}`;
+                        } else {
+                            heading = `<span class="def">${doc.funcdef}</span> <span class="name">${doc.fullname}</span>${doc.signature}`;
+                        }
+                        break;
+                    case "class":
+                        heading = `<span class="def">class</span> <span class="name">${doc.fullname}</span>`;
+                        if (doc.bases)
+                            heading += `<wbr>(<span class="base">${doc.bases}</span>)`;
+                        heading += `:`;
+                        break;
+                    case "variable":
+                        heading = `<span class="name">${doc.fullname}</span>`;
+                        if (doc.annotation)
+                            heading += `<span class="annotation">${doc.annotation}</span>`;
+                        if (doc.default_value)
+                            heading += `<span class="default_value"> = ${doc.default_value}</span>`;
+                        break;
+                    default:
+                        heading = `<span class="name">${doc.fullname}</span>`;
+                        break;
+                }
+                html += `
+                        <section class="search-result">
+                        <a href="${url}" class="attr ${doc.kind}">${heading}</a>
+                        <div class="docstring">${doc.doc}</div>
+                        </section>
+                    `;
+
+            }
+            return html;
+        })());
+    }
+
+    if (getSearchTerm()) {
+        initialize();
+        searchBox.value = getSearchTerm();
+        onInput();
+    } else {
+        searchBox.addEventListener("focus", initialize, {once: true});
+    }
+
+    searchBox.addEventListener("keydown", e => {
+        if (["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) {
+            let focused = currentContent.querySelector(".search-result.focused");
+            if (!focused) {
+                currentContent.querySelector(".search-result").classList.add("focused");
+            } else if (
+                e.key === "ArrowDown"
+                && focused.nextElementSibling
+                && focused.nextElementSibling.classList.contains("search-result")
+            ) {
+                focused.classList.remove("focused");
+                focused.nextElementSibling.classList.add("focused");
+                focused.nextElementSibling.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "nearest"
+                });
+            } else if (
+                e.key === "ArrowUp"
+                && focused.previousElementSibling
+                && focused.previousElementSibling.classList.contains("search-result")
+            ) {
+                focused.classList.remove("focused");
+                focused.previousElementSibling.classList.add("focused");
+                focused.previousElementSibling.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "nearest"
+                });
+            } else if (
+                e.key === "Enter"
+            ) {
+                focused.querySelector("a").click();
+            }
+        }
+    });
+</script></body>
 </html>
